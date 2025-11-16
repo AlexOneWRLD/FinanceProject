@@ -761,8 +761,6 @@ Email: manager@edufinance.ru
 Password: admin123
 ```
 
-<img width="600" alt="Страница входа" src="https://via.placeholder.com/600x400/4A90E2/FFFFFF?text=Login+Page">
-
 > 📸 *Скриншот страницы входа (добавьте свой скриншот)*
 
 ---
@@ -796,8 +794,6 @@ Password: admin123
    - Описание
 4. Нажмите **"Сохранить"**
 
-<img width="600" alt="Создание транзакции" src="https://via.placeholder.com/600x400/28A745/FFFFFF?text=Create+Transaction">
-
 ---
 
 #### Создание проекта
@@ -824,9 +820,6 @@ Password: admin123
    - Цвет (из палитры или введите HEX)
    - Иконку (из списка Material Design)
 4. Нажмите **"Сохранить"**
-
-<img width="600" alt="Выбор иконки категории" src="https://via.placeholder.com/600x400/FFC107/FFFFFF?text=Category+Icon+Picker">
-
 ---
 
 #### Добавление клиента
@@ -855,9 +848,6 @@ Password: admin123
    - 📈 Динамика доходов и расходов (линейный график)
    - 🍩 Распределение расходов по категориям (круговая диаграмма)
 
-3. **Таблица последних транзакций**
-
-<img width="600" alt="Дашборд с графиками" src="https://via.placeholder.com/600x800/007BFF/FFFFFF?text=Dashboard+with+Charts">
 
 ---
 
