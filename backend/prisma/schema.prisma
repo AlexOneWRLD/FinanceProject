@@ -1,0 +1,195 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  FINANCE_MANAGER
+  ACCOUNTANT
+  VIEWER
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum ContractStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  TERMINATED
+}
+
+enum ClientType {
+  STUDENT
+  CORPORATE
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password String
+  name      String
+  role     UserRole @default(VIEWER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions Transaction[]
+  budgets      Budget[]
+  projects     Project[]
+
+  @@map("users")
+}
+
+model Category {
+  id       String   @id @default(uuid())
+  name     String
+  type     TransactionType
+  parentId String?
+  color    String?
+  icon     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryTree")
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@map("categories")
+}
+
+model Project {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  status      ProjectStatus @default(PLANNING)
+  startDate   DateTime?
+  endDate     DateTime?
+  budget      Float?        @default(0)
+  userId      String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  transactions Transaction[]
+  budgets      Budget[]
+  contracts    Contract[]
+
+  @@map("projects")
+}
+
+model Transaction {
+  id          String          @id @default(uuid())
+  type        TransactionType
+  amount      Float
+  description String?
+  date        DateTime        @default(now())
+  categoryId  String
+  projectId   String?
+  userId      String
+  tags        String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id])
+  category Category  @relation(fields: [categoryId], references: [id])
+  project  Project?  @relation(fields: [projectId], references: [id])
+  payment  Payment?
+
+  @@map("transactions")
+}
+
+model Budget {
+  id        String   @id @default(uuid())
+  name      String
+  period    String   // month, quarter, year
+  startDate DateTime
+  endDate   DateTime
+  amount    Float
+  categoryId String?
+  projectId  String?
+  userId     String
+  createdAt  DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id])
+  category Category? @relation(fields: [categoryId], references: [id])
+  project  Project?  @relation(fields: [projectId], references: [id])
+
+  @@map("budgets")
+}
+
+model Client {
+  id        String     @id @default(uuid())
+  name      String
+  email     String?
+  phone     String?
+  type      ClientType @default(STUDENT)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  payments  Payment[]
+  contracts Contract[]
+
+  @@map("clients")
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  clientId      String
+  amount        Float
+  date          DateTime      @default(now())
+  status        PaymentStatus @default(PENDING)
+  description   String?
+  transactionId String?       @unique
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  client      Client       @relation(fields: [clientId], references: [id])
+  transaction Transaction? @relation(fields: [transactionId], references: [id])
+
+  @@map("payments")
+}
+
+model Contract {
+  id        String         @id @default(uuid())
+  clientId  String
+  projectId String?
+  amount    Float
+  startDate DateTime
+  endDate   DateTime?
+  status    ContractStatus @default(DRAFT)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  client  Client   @relation(fields: [clientId], references: [id])
+  project Project? @relation(fields: [projectId], references: [id])
+
+  @@map("contracts")
+}
+
